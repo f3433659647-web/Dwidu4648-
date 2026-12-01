@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.readerpro.mobile'
+    compileSdk 35
+    defaultConfig { applicationId 'com.readerpro.mobile'; minSdk 29; targetSdk 34; versionCode 1; versionName '3.6.1-android-preview' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/readerAssets'))
+}
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
+def prepareEncoder = tasks.register('prepareEncoder', Exec) {
+    def dir = layout.buildDirectory.dir('generated/readerAssets').get().asFile
+    outputs.file(new File(dir, 'lame.min.js'))
+    doFirst { dir.mkdirs() }
+    workingDir rootProject.projectDir
+    commandLine 'python', 'prepare_encoder.py', dir.absolutePath
+}
+tasks.named('preBuild').configure { dependsOn prepareEncoder }
